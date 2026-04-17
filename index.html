@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambil Data MySQL Tanpa Reload</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        button { padding: 10px 15px; cursor: pointer; }
+        #hasil-profil { margin-top: 20px; font-weight: bold; color: #333; }
+    </style>
+</head>
+<body>
+
+    <button id="btn-tampil">Tampilkan Profil</button>
+
+    <div id="hasil-profil"></div>
+
+    <script>
+        // Menangkap elemen tombol dan div target
+        const btnTampil = document.getElementById('btn-tampil');
+        const hasilDiv = document.getElementById('hasil-profil');
+
+        // Menambahkan event listener saat tombol diklik
+        btnTampil.addEventListener('click', function() {
+            
+            // Memberi teks loading sementara menunggu data
+            hasilDiv.innerHTML = "<em>Mengambil data...</em>";
+
+            // Menggunakan Fetch API untuk menembak data.php
+            fetch('data.php')
+                .then(response => {
+                    // Pastikan server merespons dengan status 200 OK
+                    if (!response.ok) {
+                        throw new Error('Terjadi kesalahan pada jaringan.');
+                    }
+                    // Parsing response text menjadi objek JavaScript/JSON
+                    return response.json(); 
+                })
+                .then(data => {
+                    // Cek jika PHP mengirimkan pesan error (seperti koneksi mati/data kosong)
+                    if (data.error) {
+                        hasilDiv.innerHTML = `<span style="color:red;">Error: ${data.error}</span>`;
+                    } else {
+                        // Tampilkan data sesuai format yang diminta
+                        hasilDiv.innerHTML = `Nama: ${data.nama} | Pekerjaan: ${data.pekerjaan} | Lokasi: ${data.lokasi}`;
+                    }
+                })
+                .catch(error => {
+                    // Menangkap error jika fetch gagal (misal server mati)
+                    console.error('Fetch error:', error);
+                    hasilDiv.innerHTML = `<span style="color:red;">Gagal memuat data. Pastikan server berjalan.</span>`;
+                });
+        });
+    </script>
+</body>
+</html>
